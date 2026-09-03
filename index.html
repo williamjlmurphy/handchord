@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HandChord — hand-tracked chord wheel</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>HandChord</h1>
+  <p class="subtitle">Point at a chord, open your hand to play it, close your fist to mute.</p>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="video-wrap">
+      <video id="video" playsinline autoplay muted></video>
+      <canvas id="overlay"></canvas>
+      <div id="permission-hint" class="hint">Click "Start Camera" to begin. Your video never leaves this browser.</div>
+    </div>
+    <div class="readout">
+      <div class="chord-name" id="chordName">—</div>
+      <div class="meter-row">
+        <span>Openness</span>
+        <div class="meter"><div id="opennessBar" class="meter-fill"></div></div>
+        <span id="opennessPct">0%</span>
+      </div>
+      <div class="status" id="statusLine">Camera not started</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <button id="startBtn" class="primary">Start Camera</button>
+
+    <fieldset>
+      <legend>Wheel</legend>
+      <label>
+        Key
+        <select id="rootSelect"></select>
+      </label>
+      <label>
+        Scale
+        <select id="scaleSelect">
+          <option value="major">Major (diatonic 7)</option>
+          <option value="minor">Natural minor (diatonic 7)</option>
+        </select>
+      </label>
+      <button id="applyKeyBtn">Use key</button>
+
+      <label class="full">
+        Custom chords (comma separated, e.g. <code>C, G, Am, F, Dm, Em, Bdim</code>)
+        <input id="customChords" type="text" placeholder="Leave blank to use key above" />
+      </label>
+      <button id="applyCustomBtn">Use custom chords</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Instrument</legend>
+      <label>
+        Waveform
+        <select id="waveSelect">
+          <option value="triangle">Triangle (soft)</option>
+          <option value="sine">Sine (pure)</option>
+          <option value="sawtooth">Sawtooth (bright)</option>
+          <option value="square">Square (buzzy)</option>
+        </select>
+      </label>
+      <label>
+        Volume smoothing
+        <input id="smoothSlider" type="range" min="0" max="100" value="35" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hand calibration</legend>
+      <p class="hint-small">Show an open hand, click "Open", then make a fist and click "Closed".</p>
+      <div class="calib-row">
+        <button id="calibOpenBtn">Set Open</button>
+        <button id="calibClosedBtn">Set Closed</button>
+      </div>
+      <div class="calib-values">
+        <span>open: <span id="calibOpenVal">3.00</span></span>
+        <span>closed: <span id="calibClosedVal">1.30</span></span>
+        <span>live: <span id="liveVal">0.00</span></span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Options</legend>
+      <label class="checkbox">
+        <input id="mirrorCheck" type="checkbox" checked />
+        Mirror view (selfie mode)
+      </label>
+    </fieldset>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" crossorigin="anonymous"></script>
+
+<script src="js/chordTheory.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/audioEngine.js"></script>
+<script src="js/handTracking.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
