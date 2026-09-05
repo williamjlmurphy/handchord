@@ -7,6 +7,7 @@
   const startBtn = document.getElementById("startBtn");
   const rootSelect = document.getElementById("rootSelect");
   const scaleSelect = document.getElementById("scaleSelect");
+  const octaveSelect = document.getElementById("octaveSelect");
   const applyKeyBtn = document.getElementById("applyKeyBtn");
   const customChordsInput = document.getElementById("customChords");
   const applyCustomBtn = document.getElementById("applyCustomBtn");
@@ -32,7 +33,15 @@
     rootSelect.appendChild(opt);
   });
 
-  const wheel = new ChordWheel(buildDiatonicWheel("C", "major"));
+  for (let o = 1; o <= 7; o++) {
+    const opt = document.createElement("option");
+    opt.value = o;
+    opt.textContent = o;
+    if (o === 4) opt.selected = true;
+    octaveSelect.appendChild(opt);
+  }
+
+  const wheel = new ChordWheel(buildDiatonicWheel("C", "major", 4));
   const audio = new AudioEngine();
 
   let calibration = { open: 3.0, closed: 1.3 };
@@ -40,6 +49,17 @@
   let smoothedAngleIndex = -1;
   let lastActiveIndex = -1;
   let lastHandSeenAt = 0;
+  let wheelSource = { mode: "key", root: "C", scale: "major" };
+
+  function rebuildWheel() {
+    const octave = Number(octaveSelect.value);
+    if (wheelSource.mode === "custom") {
+      const chords = parseCustomChordList(customChordsInput.value, octave);
+      if (chords.length >= 2) wheel.setChords(chords);
+    } else {
+      wheel.setChords(buildDiatonicWheel(wheelSource.root, wheelSource.scale, octave));
+    }
+  }
 
   function resizeCanvas() {
     canvas.width = canvas.clientWidth;
@@ -56,18 +76,22 @@
   applyMirror();
 
   applyKeyBtn.addEventListener("click", () => {
-    wheel.setChords(buildDiatonicWheel(rootSelect.value, scaleSelect.value));
+    wheelSource = { mode: "key", root: rootSelect.value, scale: scaleSelect.value };
     customChordsInput.value = "";
+    rebuildWheel();
   });
 
   applyCustomBtn.addEventListener("click", () => {
-    const chords = parseCustomChordList(customChordsInput.value);
+    const chords = parseCustomChordList(customChordsInput.value, Number(octaveSelect.value));
     if (chords.length >= 2) {
+      wheelSource = { mode: "custom" };
       wheel.setChords(chords);
     } else {
       statusLine.textContent = "Enter at least 2 valid chords, e.g. C, G, Am, F";
     }
   });
+
+  octaveSelect.addEventListener("change", rebuildWheel);
 
   waveSelect.addEventListener("change", () => audio.setWaveform(waveSelect.value));
   smoothSlider.addEventListener("input", () => audio.setSmoothing(20 + Number(smoothSlider.value) * 4));

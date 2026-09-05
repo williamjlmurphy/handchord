@@ -33,7 +33,7 @@ function noteNameFromMidi(midi) {
   return `${name}${octave}`;
 }
 
-function parseChordSymbol(symbol) {
+function parseChordSymbol(symbol, octave = 4) {
   const trimmed = symbol.trim();
   const match = trimmed.match(/^([A-Ga-g])([#b]?)(.*)$/);
   if (!match) return null;
@@ -49,13 +49,13 @@ function parseChordSymbol(symbol) {
     ? CHORD_INTERVALS[quality]
     : CHORD_INTERVALS[""];
 
-  const rootMidi = 60 + rootIndex; // octave 4
+  const rootMidi = 12 * (octave + 1) + rootIndex;
   const notes = intervals.map((interval) => noteNameFromMidi(rootMidi + interval));
   const label = `${letter.toUpperCase()}${accidental}${quality}`;
   return { label, notes };
 }
 
-function buildDiatonicWheel(rootName, scaleType) {
+function buildDiatonicWheel(rootName, scaleType, octave = 4) {
   const rootIndex = NOTE_NAMES.indexOf(rootName);
   const steps = scaleType === "minor" ? MINOR_SCALE_STEPS : MAJOR_SCALE_STEPS;
   const qualities = scaleType === "minor" ? MINOR_DEGREE_QUALITIES : MAJOR_DEGREE_QUALITIES;
@@ -63,15 +63,15 @@ function buildDiatonicWheel(rootName, scaleType) {
   return steps.map((step, i) => {
     const degreeRoot = NOTE_NAMES[(rootIndex + step) % 12];
     const symbol = `${degreeRoot}${qualities[i] === "maj" ? "" : qualities[i]}`;
-    return parseChordSymbol(symbol);
+    return parseChordSymbol(symbol, octave);
   });
 }
 
-function parseCustomChordList(text) {
+function parseCustomChordList(text, octave = 4) {
   return text
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean)
-    .map(parseChordSymbol)
+    .map((symbol) => parseChordSymbol(symbol, octave))
     .filter(Boolean);
 }
