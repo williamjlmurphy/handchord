@@ -243,3 +243,75 @@ code {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+.chord-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+  background: #0b0d13;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.chord-search-results[hidden] { display: none; }
+
+.chord-search-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.chord-search-result:hover { background: #232838; }
+
+.chord-search-result .quality-name {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.built-chords {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.built-chord-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #0b0d13;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+}
+
+.built-chord-row .chord-label {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.built-chord-row select {
+  width: 4.2rem;
+  padding: 0.25rem 0.3rem;
+}
+
+.built-chord-row .remove-btn {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.built-chord-row .remove-btn:hover {
+  color: #ff6b6b;
+  border-color: #ff6b6b;
+}

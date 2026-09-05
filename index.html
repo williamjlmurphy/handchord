@@ -23,7 +23,7 @@
     <div class="readout">
       <div class="chord-name" id="chordName">—</div>
       <div class="meter-row">
-        <span>Openness</span>
+        <span>Volume</span>
         <div class="meter"><div id="opennessBar" class="meter-fill"></div></div>
         <span id="opennessPct">0%</span>
       </div>
@@ -61,6 +61,20 @@
     </fieldset>
 
     <fieldset>
+      <legend>Chord builder</legend>
+      <p class="hint-small">Search any chord (root + type — major, minor, diminished, augmented, 7ths, 9ths, and more), add it, then set its own octave.</p>
+      <label class="full">
+        Search chords
+        <input id="chordSearchInput" type="text" placeholder="e.g. Cm7, G9, F#dim, Baug" autocomplete="off" />
+      </label>
+      <div id="chordSearchResults" class="chord-search-results" hidden></div>
+      <div id="builtChordsList" class="built-chords"></div>
+      <div class="calib-row">
+        <button id="clearBuiltBtn">Clear built chords</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
       <legend>Instrument</legend>
       <label>
         Sound
@@ -78,6 +92,10 @@
             <option value="organ">Organ</option>
           </optgroup>
         </select>
+      </label>
+      <label>
+        Master volume
+        <input id="masterVolumeSlider" type="range" min="0" max="100" value="80" />
       </label>
       <label>
         Volume smoothing

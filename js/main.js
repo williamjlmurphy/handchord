@@ -14,7 +14,12 @@
   const customChordsInput = document.getElementById("customChords");
   const applyCustomBtn = document.getElementById("applyCustomBtn");
   const instrumentSelect = document.getElementById("instrumentSelect");
+  const masterVolumeSlider = document.getElementById("masterVolumeSlider");
   const smoothSlider = document.getElementById("smoothSlider");
+  const chordSearchInput = document.getElementById("chordSearchInput");
+  const chordSearchResults = document.getElementById("chordSearchResults");
+  const builtChordsList = document.getElementById("builtChordsList");
+  const clearBuiltBtn = document.getElementById("clearBuiltBtn");
   const mirrorCheck = document.getElementById("mirrorCheck");
   const calibOpenBtn = document.getElementById("calibOpenBtn");
   const calibClosedBtn = document.getElementById("calibClosedBtn");
@@ -53,16 +58,115 @@
   let lastHandSeenAt = 0;
   let wheelSource = { mode: "key", root: "C", scale: "major" };
   let isFullscreen = false;
+  let builtChords = [];
+  const chordCatalog = buildChordCatalog();
 
   function rebuildWheel() {
     const octave = Number(octaveSelect.value);
     if (wheelSource.mode === "custom") {
       const chords = parseCustomChordList(customChordsInput.value, octave);
       if (chords.length >= 2) wheel.setChords(chords);
-    } else {
+    } else if (wheelSource.mode === "key") {
       wheel.setChords(buildDiatonicWheel(wheelSource.root, wheelSource.scale, octave));
     }
+    // "builder" mode ignores the shared octave selector — each chord carries its own.
   }
+
+  function rebuildBuilderWheel() {
+    const chords = builtChords.map((c) => parseChordSymbol(c.symbol, c.octave)).filter(Boolean);
+    if (chords.length >= 1) wheel.setChords(chords);
+  }
+
+  function renderChordSearchResults() {
+    const query = chordSearchInput.value.trim().toLowerCase();
+    chordSearchResults.innerHTML = "";
+    if (!query) {
+      chordSearchResults.hidden = true;
+      return;
+    }
+    const matches = chordCatalog
+      .filter(
+        (c) =>
+          c.symbol.toLowerCase().includes(query) ||
+          `${c.root} ${c.name}`.toLowerCase().includes(query)
+      )
+      .slice(0, 12);
+
+    if (matches.length === 0) {
+      chordSearchResults.hidden = true;
+      return;
+    }
+
+    matches.forEach((c) => {
+      const row = document.createElement("div");
+      row.className = "chord-search-result";
+      const symbolEl = document.createElement("span");
+      symbolEl.textContent = c.symbol;
+      const nameEl = document.createElement("span");
+      nameEl.className = "quality-name";
+      nameEl.textContent = c.name;
+      row.appendChild(symbolEl);
+      row.appendChild(nameEl);
+      row.addEventListener("click", () => addBuiltChord(c.symbol));
+      chordSearchResults.appendChild(row);
+    });
+    chordSearchResults.hidden = false;
+  }
+
+  function addBuiltChord(symbol) {
+    builtChords.push({ symbol, octave: 4 });
+    chordSearchInput.value = "";
+    chordSearchResults.hidden = true;
+    chordSearchResults.innerHTML = "";
+    wheelSource = { mode: "builder" };
+    renderBuiltChords();
+    rebuildBuilderWheel();
+  }
+
+  function renderBuiltChords() {
+    builtChordsList.innerHTML = "";
+    builtChords.forEach((chord, i) => {
+      const row = document.createElement("div");
+      row.className = "built-chord-row";
+
+      const label = document.createElement("span");
+      label.className = "chord-label";
+      label.textContent = chord.symbol;
+      row.appendChild(label);
+
+      const octSelect = document.createElement("select");
+      for (let o = 1; o <= 7; o++) {
+        const opt = document.createElement("option");
+        opt.value = o;
+        opt.textContent = o;
+        if (o === chord.octave) opt.selected = true;
+        octSelect.appendChild(opt);
+      }
+      octSelect.addEventListener("change", () => {
+        chord.octave = Number(octSelect.value);
+        rebuildBuilderWheel();
+      });
+      row.appendChild(octSelect);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.className = "remove-btn";
+      removeBtn.textContent = "×";
+      removeBtn.addEventListener("click", () => {
+        builtChords.splice(i, 1);
+        renderBuiltChords();
+        rebuildBuilderWheel();
+      });
+      row.appendChild(removeBtn);
+
+      builtChordsList.appendChild(row);
+    });
+  }
+
+  chordSearchInput.addEventListener("input", renderChordSearchResults);
+  clearBuiltBtn.addEventListener("click", () => {
+    builtChords = [];
+    renderBuiltChords();
+  });
 
   function resizeCanvas() {
     canvas.width = canvas.clientWidth;
@@ -170,7 +274,7 @@
     wheel.draw(ctx, canvas.width, canvas.height, activeIndex, isFullscreen);
     drawFingerMarker(px, py);
 
-    const volume = opennessToVolume(smoothedOpenness);
+    const volume = opennessToVolume(smoothedOpenness) * (Number(masterVolumeSlider.value) / 100);
     audio.setVolume(volume);
 
     if (activeIndex !== -1 && wheel.chords[activeIndex]) {
