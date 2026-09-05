@@ -13,7 +13,7 @@
   const applyKeyBtn = document.getElementById("applyKeyBtn");
   const customChordsInput = document.getElementById("customChords");
   const applyCustomBtn = document.getElementById("applyCustomBtn");
-  const waveSelect = document.getElementById("waveSelect");
+  const instrumentSelect = document.getElementById("instrumentSelect");
   const smoothSlider = document.getElementById("smoothSlider");
   const mirrorCheck = document.getElementById("mirrorCheck");
   const calibOpenBtn = document.getElementById("calibOpenBtn");
@@ -112,7 +112,7 @@
 
   octaveSelect.addEventListener("change", rebuildWheel);
 
-  waveSelect.addEventListener("change", () => audio.setWaveform(waveSelect.value));
+  instrumentSelect.addEventListener("change", () => audio.setInstrument(instrumentSelect.value));
   smoothSlider.addEventListener("input", () => audio.setSmoothing(20 + Number(smoothSlider.value) * 4));
   audio.setSmoothing(20 + Number(smoothSlider.value) * 4);
 
@@ -211,7 +211,7 @@
     startBtn.disabled = true;
     startBtn.textContent = "Starting...";
     try {
-      await audio.start(waveSelect.value);
+      await audio.start(instrumentSelect.value);
       resizeCanvas();
       tracker = new HandTracker({ videoEl: video, onResults });
       await tracker.start();

@@ -14,7 +14,10 @@ your fist to mute — all tracked live from your webcam, entirely client-side.
   wrist, normalized by palm size so it works at any distance from the camera —
   is calibrated between your closed fist and open hand, then mapped to
   playback volume.
-- **Audio**: chords are synthesized live with [Tone.js](https://tonejs.github.io/).
+- **Audio**: chords are synthesized live with [Tone.js](https://tonejs.github.io/), through a
+  shared chorus + reverb chain for a fuller, more spacious sound. Pick from plain waveforms
+  (triangle, sine, sawtooth, square) or richer presets (String Ensemble, Warm Pad, Bell, Organ)
+  in the Instrument menu.
 
 ## Running it
 

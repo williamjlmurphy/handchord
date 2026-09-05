@@ -63,12 +63,20 @@
     <fieldset>
       <legend>Instrument</legend>
       <label>
-        Waveform
-        <select id="waveSelect">
-          <option value="triangle">Triangle (soft)</option>
-          <option value="sine">Sine (pure)</option>
-          <option value="sawtooth">Sawtooth (bright)</option>
-          <option value="square">Square (buzzy)</option>
+        Sound
+        <select id="instrumentSelect">
+          <optgroup label="Basic waveforms">
+            <option value="triangle">Triangle (soft)</option>
+            <option value="sine">Sine (pure)</option>
+            <option value="sawtooth">Sawtooth (bright)</option>
+            <option value="square">Square (buzzy)</option>
+          </optgroup>
+          <optgroup label="Ensemble &amp; character">
+            <option value="strings">String Ensemble</option>
+            <option value="pad">Warm Pad</option>
+            <option value="bell">Bell</option>
+            <option value="organ">Organ</option>
+          </optgroup>
         </select>
       </label>
       <label>
