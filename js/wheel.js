@@ -11,16 +11,19 @@ class ChordWheel {
   }
 
   // Returns { cx, cy, radius } for hit-testing, matching the draw layout.
-  layout(width, height) {
-    const cx = width / 2;
+  // rightAligned shifts the wheel toward the right side of the frame
+  // (used in fullscreen, where the video fills the whole screen).
+  layout(width, height, rightAligned) {
+    const cx = rightAligned ? width * 0.72 : width / 2;
     const cy = height / 2;
-    const radius = Math.min(width, height) * 0.42;
+    let radius = Math.min(width, height) * 0.42;
+    radius = Math.min(radius, cx * 0.92, (width - cx) * 0.92, cy * 0.92);
     return { cx, cy, radius };
   }
 
-  indexAt(x, y, width, height) {
+  indexAt(x, y, width, height, rightAligned) {
     if (this.chords.length === 0) return -1;
-    const { cx, cy, radius } = this.layout(width, height);
+    const { cx, cy, radius } = this.layout(width, height, rightAligned);
     const dx = x - cx;
     const dy = y - cy;
     const dist = Math.hypot(dx, dy);
@@ -34,9 +37,9 @@ class ChordWheel {
     return Math.floor(angle / segment) % this.chords.length;
   }
 
-  draw(ctx, width, height, activeIndex) {
+  draw(ctx, width, height, activeIndex, rightAligned) {
     this.activeIndex = activeIndex;
-    const { cx, cy, radius } = this.layout(width, height);
+    const { cx, cy, radius } = this.layout(width, height, rightAligned);
     const n = this.chords.length;
     if (n === 0) return;
 

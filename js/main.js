@@ -3,6 +3,8 @@
   const canvas = document.getElementById("overlay");
   const ctx = canvas.getContext("2d");
   const hint = document.getElementById("permission-hint");
+  const videoWrap = document.getElementById("videoWrap");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
 
   const startBtn = document.getElementById("startBtn");
   const rootSelect = document.getElementById("rootSelect");
@@ -50,6 +52,7 @@
   let lastActiveIndex = -1;
   let lastHandSeenAt = 0;
   let wheelSource = { mode: "key", root: "C", scale: "major" };
+  let isFullscreen = false;
 
   function rebuildWheel() {
     const octave = Number(octaveSelect.value);
@@ -66,6 +69,22 @@
     canvas.height = canvas.clientHeight;
   }
   window.addEventListener("resize", resizeCanvas);
+
+  fullscreenBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      videoWrap.requestFullscreen().catch((err) => {
+        statusLine.textContent = `Fullscreen error: ${err.message || err}`;
+      });
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    isFullscreen = document.fullscreenElement === videoWrap;
+    fullscreenBtn.textContent = isFullscreen ? "Exit Fullscreen" : "Fullscreen";
+    resizeCanvas();
+  });
 
   function applyMirror() {
     const mirrored = mirrorCheck.checked;
@@ -120,7 +139,7 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     if (!result.detected) {
-      wheel.draw(ctx, canvas.width, canvas.height, -1);
+      wheel.draw(ctx, canvas.width, canvas.height, -1, isFullscreen);
       const idleFor = performance.now() - lastHandSeenAt;
       if (idleFor > 300) {
         audio.setVolume(0);
@@ -141,14 +160,14 @@
 
     const px = result.indexTip.x * canvas.width;
     const py = result.indexTip.y * canvas.height;
-    const rawIndex = wheel.indexAt(px, py, canvas.width, canvas.height);
+    const rawIndex = wheel.indexAt(px, py, canvas.width, canvas.height, isFullscreen);
 
     if (rawIndex !== -1) {
       smoothedAngleIndex = rawIndex;
     }
     const activeIndex = smoothedAngleIndex;
 
-    wheel.draw(ctx, canvas.width, canvas.height, activeIndex);
+    wheel.draw(ctx, canvas.width, canvas.height, activeIndex, isFullscreen);
     drawFingerMarker(px, py);
 
     const volume = opennessToVolume(smoothedOpenness);
