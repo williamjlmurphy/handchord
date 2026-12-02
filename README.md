@@ -44,6 +44,8 @@ Click **Start Camera**, grant camera permission, then:
    camera.
 3. Move your index finger around the wheel to change chords; open and close
    your hand to control volume.
+4. In fullscreen (the expand icon on the video), use the left/right arrow
+   icons to pin the wheel to whichever side of the screen suits your setup.
 
 ## Files
 

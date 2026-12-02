@@ -18,7 +18,22 @@
       <video id="video" playsinline autoplay muted></video>
       <canvas id="overlay"></canvas>
       <div id="permission-hint" class="hint">Click "Start Camera" to begin. Your video never leaves this browser.</div>
-      <button id="fullscreenBtn" class="fs-btn">Fullscreen</button>
+      <div class="video-toolbar">
+        <button id="sideLeftBtn" class="icon-btn" type="button" aria-label="Move wheel to the left side" title="Wheel on left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button id="sideRightBtn" class="icon-btn active" type="button" aria-label="Move wheel to the right side" title="Wheel on right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+        </button>
+      </div>
     </div>
     <div class="readout">
       <div class="chord-name" id="chordName">—</div>
