@@ -12,6 +12,8 @@
   const tabGestureBtn = document.getElementById("tabGestureBtn");
 
   const startBtn = document.getElementById("startBtn");
+  const runStatusPill = document.getElementById("runStatusPill");
+  const runStatusText = document.getElementById("runStatusText");
   const rootSelect = document.getElementById("rootSelect");
   const scaleSelect = document.getElementById("scaleSelect");
   const octaveSelect = document.getElementById("octaveSelect");
@@ -429,6 +431,8 @@
       await tracker.start();
       hint.hidden = true;
       startBtn.textContent = "Camera running";
+      runStatusPill.classList.add("running");
+      runStatusText.textContent = "Running";
     } catch (err) {
       console.error(err);
       startBtn.disabled = false;

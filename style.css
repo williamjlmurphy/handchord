@@ -184,6 +184,36 @@ body {
   font-size: 0.82rem;
 }
 
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(21, 23, 26, 0.06);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9a978f;
+  flex-shrink: 0;
+}
+
+.status-pill.running {
+  background: rgba(47, 143, 91, 0.14);
+  color: #2f8f5b;
+}
+
+.status-pill.running .status-dot {
+  background: #2f8f5b;
+}
+
 /* Floating readout card (chord name + volume), bottom-center over the video. */
 .readout {
   position: fixed;

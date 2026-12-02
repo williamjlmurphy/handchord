@@ -42,6 +42,7 @@ const GestureMode = (function () {
   let octave = 3;
   let scaleType = "major";
   let smoothedTilt = 0;
+  let smoothedHandY = null;
   let lastRawLeft = -1, leftStreak = 0, stableLeft = -1;
   let lastRawRight = -1, rightStreak = 0, stableRight = -1;
   let sounding = false;
@@ -88,15 +89,22 @@ const GestureMode = (function () {
 
   function setOctave(o) {
     octave = o;
-    gOctaveLowBtn.classList.toggle("active", o === 3);
-    gOctaveHighBtn.classList.toggle("active", o === 5);
+    refreshSelectionHighlight();
   }
 
   function setScale(type) {
     scaleType = type;
-    gScaleMinorBtn.classList.toggle("active", type === "minor");
-    gScaleMajorBtn.classList.toggle("active", type === "major");
     renderLegend();
+    refreshSelectionHighlight();
+  }
+
+  // Low/High and Minor/Major only light up while a chord is actually
+  // sounding — otherwise they sit neutral even though a default is selected.
+  function refreshSelectionHighlight() {
+    gOctaveLowBtn.classList.toggle("active", sounding && octave === 3);
+    gOctaveHighBtn.classList.toggle("active", sounding && octave === 5);
+    gScaleMinorBtn.classList.toggle("active", sounding && scaleType === "minor");
+    gScaleMajorBtn.classList.toggle("active", sounding && scaleType === "major");
   }
 
   function setGuideVisible(visible) {
@@ -161,6 +169,13 @@ const GestureMode = (function () {
     highlightActive();
 
     if (left && right && stableLeft >= 0 && stableRight >= 0) {
+      // Volume follows how high up the screen the hands are held — higher
+      // up is louder, lower down is quieter — averaged across both wrists
+      // and smoothed to avoid jitter.
+      const avgY = (left.landmarks[0].y + right.landmarks[0].y) / 2;
+      smoothedHandY = smoothedHandY === null ? avgY : smoothedHandY * 0.8 + avgY * 0.2;
+      const heightVolume = Math.min(1, Math.max(0, 1 - smoothedHandY));
+
       const roots = rootsForCurrentKey();
       const symbol = `${roots[stableLeft]}${QUALITIES[stableRight].suffix}`;
       const parsed = parseChordSymbol(symbol, octave);
@@ -168,15 +183,19 @@ const GestureMode = (function () {
         chordNameEl.textContent = parsed.label;
         romanEl.textContent = romanForDegree(stableLeft);
         audio.playChord(parsed.notes);
-        audio.setVolume(Number(masterVolumeSlider.value) / 100);
+        audio.setVolume(heightVolume * (Number(masterVolumeSlider.value) / 100));
         statusEl.textContent = "Playing";
-        sounding = true;
+        if (!sounding) {
+          sounding = true;
+          refreshSelectionHighlight();
+        }
       }
     } else {
       if (sounding) {
         audio.stopChord();
         audio.setVolume(0);
         sounding = false;
+        refreshSelectionHighlight();
       }
       chordNameEl.textContent = "—";
       romanEl.textContent = "";
@@ -217,6 +236,7 @@ const GestureMode = (function () {
       stableLeft = -1;
       stableRight = -1;
       smoothedTilt = 0;
+      smoothedHandY = null;
       highlightActive();
     },
     deactivate(audio) {
@@ -226,6 +246,7 @@ const GestureMode = (function () {
         audio.setVolume(0);
       }
       sounding = false;
+      refreshSelectionHighlight();
       chordNameEl.textContent = "—";
       romanEl.textContent = "";
       statusEl.textContent = "Show both hands to play";
