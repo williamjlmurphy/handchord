@@ -186,9 +186,8 @@ body {
 
 .status-pill {
   position: fixed;
-  top: 64px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: 16px;
+  right: 16px;
   z-index: 6;
   display: inline-flex;
   align-items: center;
