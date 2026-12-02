@@ -42,7 +42,7 @@
   NOTE_NAMES.forEach((n) => {
     const opt = document.createElement("option");
     opt.value = n;
-    opt.textContent = n;
+    opt.textContent = dualNoteName(n);
     if (n === "C") opt.selected = true;
     rootSelect.appendChild(opt);
 
@@ -124,7 +124,8 @@
       const row = document.createElement("div");
       row.className = "chord-search-result";
       const symbolEl = document.createElement("span");
-      symbolEl.textContent = c.symbol;
+      const suffix = c.symbol.slice(c.root.length);
+      symbolEl.textContent = `${dualNoteName(c.root)}${suffix}`;
       const nameEl = document.createElement("span");
       nameEl.className = "quality-name";
       nameEl.textContent = c.name;

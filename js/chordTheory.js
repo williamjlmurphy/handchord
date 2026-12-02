@@ -1,6 +1,21 @@
 // Basic chord theory: parsing chord symbols and generating diatonic wheels.
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
+// Enharmonic flat spelling for each sharp black-key name, for display only —
+// audio/MIDI logic always uses the sharp form from NOTE_NAMES.
+const ENHARMONIC_FLATS = {
+  "C#": "D♭",
+  "D#": "E♭",
+  "F#": "G♭",
+  "G#": "A♭",
+  "A#": "B♭",
+};
+
+// "C#" -> "C#/D♭"; natural note names are returned unchanged.
+function dualNoteName(name) {
+  return ENHARMONIC_FLATS[name] ? `${name}/${ENHARMONIC_FLATS[name]}` : name;
+}
+
 const CHORD_INTERVALS = {
   "": [0, 4, 7],
   "maj": [0, 4, 7],

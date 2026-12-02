@@ -66,7 +66,7 @@ const GestureMode = (function () {
     roots.forEach((note, i) => {
       const row = document.createElement("div");
       row.className = "gesture-row";
-      row.innerHTML = `<span class="g-count">${HAND_EMOJI[i]}</span><span class="g-label">${note}</span>`;
+      row.innerHTML = `<span class="g-count">${HAND_EMOJI[i]}</span><span class="g-label">${dualNoteName(note)}</span>`;
       leftListEl.appendChild(row);
     });
 
