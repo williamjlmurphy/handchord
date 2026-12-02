@@ -1,5 +1,7 @@
 # HandChord
 
+**Live demo: [williamjlmurphy.github.io/handchord](https://williamjlmurphy.github.io/handchord/)**
+
 A browser-based hand-tracked chord wheel. Point your index finger at a chord
 on the wheel to select it, open your hand to bring up the volume, and close
 your fist to mute — all tracked live from your webcam, entirely client-side.
@@ -21,7 +23,9 @@ your fist to mute — all tracked live from your webcam, entirely client-side.
 
 ## Running it
 
-This is a static site with no build step, but browsers only grant camera
+Easiest: just open the live demo above — no download or setup needed.
+
+To run it locally instead: this is a static site with no build step, but browsers only grant camera
 access on `localhost` or HTTPS, so open it through a local server rather than
 as a `file://` URL. For example:
 
