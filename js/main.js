@@ -61,7 +61,7 @@
   const wheel = new ChordWheel(buildDiatonicWheel("C", "major", 4));
   const audio = new AudioEngine();
 
-  let calibration = { open: 3.0, closed: 1.3 };
+  let calibration = { open: 2.0, closed: 1.3 };
   let smoothedOpenness = 0;
   let smoothedAngleIndex = -1;
   let lastActiveIndex = -1;
