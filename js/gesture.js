@@ -143,14 +143,18 @@ const GestureMode = (function () {
   }
 
   function animateWaveform() {
-    waveT += 0.07;
-    const amp = sounding ? 18 : 4;
-    let d = "M0,30";
-    for (let x = 0; x <= 1000; x += 20) {
-      const y = 30 + Math.sin(x * 0.025 + waveT) * amp;
-      d += ` L${x},${y.toFixed(1)}`;
+    if (waveformPath) {
+      waveformPath.style.opacity = sounding ? "1" : "0";
     }
-    if (waveformPath) waveformPath.setAttribute("d", d);
+    if (sounding) {
+      waveT += 0.07;
+      let d = "M0,30";
+      for (let x = 0; x <= 1000; x += 20) {
+        const y = 30 + Math.sin(x * 0.025 + waveT) * 18;
+        d += ` L${x},${y.toFixed(1)}`;
+      }
+      if (waveformPath) waveformPath.setAttribute("d", d);
+    }
     requestAnimationFrame(animateWaveform);
   }
 

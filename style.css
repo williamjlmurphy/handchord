@@ -697,6 +697,8 @@ body.mode-gesture .circle-ui { display: none !important; }
   stroke-width: 2;
   stroke-linecap: round;
   filter: drop-shadow(0 0 4px rgba(255, 253, 248, 0.9));
+  opacity: 0;
+  transition: opacity 200ms ease;
 }
 
 @media (max-width: 900px) {
