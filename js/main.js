@@ -171,6 +171,25 @@
   }
 
   chordSearchInput.addEventListener("input", renderChordSearchResults);
+
+  chordSearchInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+
+    const raw = chordSearchInput.value.trim();
+    const match = raw.match(/^([A-Ga-g])([#b]?)(.*)$/);
+    if (match) {
+      const quality = match[3].trim();
+      if (CHORD_INTERVALS.hasOwnProperty(quality)) {
+        addBuiltChord(`${match[1].toUpperCase()}${match[2]}${quality}`);
+        return;
+      }
+    }
+
+    // Not a recognized chord as typed — fall back to the top search result, if any.
+    const firstRow = chordSearchResults.querySelector(".chord-search-result");
+    if (firstRow) firstRow.click();
+  });
   clearBuiltBtn.addEventListener("click", () => {
     builtChords = [];
     renderBuiltChords();
