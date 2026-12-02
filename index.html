@@ -184,12 +184,15 @@
   </div>
 </div>
 
-<div class="gesture-ui gesture-readout panel-box">
+<div class="gesture-ui gesture-wave-wrap" aria-hidden="true">
+  <svg class="gesture-wave" viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <path id="waveformPath" d="M0,30 L1000,30"></path>
+  </svg>
+</div>
+
+<div class="gesture-ui gesture-readout">
   <div class="gesture-chord-name" id="gestureChordName">—</div>
   <div class="gesture-roman" id="gestureRomanLabel"></div>
-  <svg class="gesture-wave" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
-    <path id="waveformPath" d="M0,20 L300,20"></path>
-  </svg>
   <div class="status" id="gestureStatus">Show both hands to play</div>
 </div>
 

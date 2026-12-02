@@ -85,9 +85,10 @@ const GestureMode = (function () {
     let left = null;
     let right = null;
     hands.forEach((h) => {
-      // The video is shown mirrored (selfie view), so MediaPipe's "Left"
-      // label lines up with the user's own left hand as they see themselves.
-      if (h.handedness === "Left") left = h;
+      // MediaPipe's handedness label is computed from the raw (unmirrored)
+      // camera frame, while the video is displayed mirrored (selfie view) —
+      // so the label is the opposite of the hand the user sees on-screen.
+      if (h.handedness === "Right") left = h;
       else right = h;
     });
 
@@ -143,10 +144,10 @@ const GestureMode = (function () {
 
   function animateWaveform() {
     waveT += 0.07;
-    const amp = sounding ? 13 : 3;
-    let d = "M0,20";
-    for (let x = 0; x <= 300; x += 10) {
-      const y = 20 + Math.sin(x * 0.07 + waveT) * amp;
+    const amp = sounding ? 18 : 4;
+    let d = "M0,30";
+    for (let x = 0; x <= 1000; x += 20) {
+      const y = 30 + Math.sin(x * 0.025 + waveT) * amp;
       d += ` L${x},${y.toFixed(1)}`;
     }
     if (waveformPath) waveformPath.setAttribute("d", d);
