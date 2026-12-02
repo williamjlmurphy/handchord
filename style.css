@@ -325,6 +325,37 @@ fieldset {
   margin-bottom: 0.1rem;
 }
 
+.collapsible-legend {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0;
+  user-select: none;
+}
+
+.collapsible-legend::after {
+  content: "\2212"; /* minus sign, i.e. expanded */
+  font-size: 0.75rem;
+}
+
+fieldset.collapsed {
+  gap: 0;
+  padding-bottom: 0.7rem;
+}
+
+fieldset.collapsed > *:not(.legend) {
+  display: none;
+}
+
+fieldset.collapsed .collapsible-legend {
+  color: var(--muted);
+}
+
+fieldset.collapsed .collapsible-legend::after {
+  content: "+";
+}
+
 label {
   display: flex;
   flex-direction: column;

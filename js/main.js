@@ -16,6 +16,8 @@
   const scaleSelect = document.getElementById("scaleSelect");
   const octaveSelect = document.getElementById("octaveSelect");
   const applyKeyBtn = document.getElementById("applyKeyBtn");
+  const wheelFieldset = document.getElementById("wheelFieldset");
+  const chordBuilderFieldset = document.getElementById("chordBuilderFieldset");
   const instrumentSelect = document.getElementById("instrumentSelect");
   const gRootSelect = document.getElementById("gRootSelect");
   const gInstrumentSelect = document.getElementById("gInstrumentSelect");
@@ -68,6 +70,14 @@
   let wheelSide = "right";
   let builtChords = [];
   const chordCatalog = buildChordCatalog();
+
+  function setActiveSection(section) {
+    wheelFieldset.classList.toggle("collapsed", section !== "wheel");
+    chordBuilderFieldset.classList.toggle("collapsed", section !== "builder");
+  }
+  wheelFieldset.querySelector(".legend").addEventListener("click", () => setActiveSection("wheel"));
+  chordBuilderFieldset.querySelector(".legend").addEventListener("click", () => setActiveSection("builder"));
+  setActiveSection("wheel");
 
   function rebuildWheel() {
     const octave = Number(octaveSelect.value);
@@ -132,6 +142,7 @@
     chordSearchResults.hidden = true;
     chordSearchResults.innerHTML = "";
     wheelSource = { mode: "builder" };
+    setActiveSection("builder");
     renderBuiltChords();
     rebuildBuilderWheel();
   }
