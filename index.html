@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HandChord — hand-tracked chord wheel</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="video-wrap" id="videoWrap">
+  <video id="video" playsinline autoplay muted></video>
+  <canvas id="overlay"></canvas>
+  <div id="permission-hint" class="hint">Click "Start Camera" to begin. Your video never leaves this browser.</div>
+</div>
+
+<div class="video-toolbar">
+  <button id="sideLeftBtn" class="icon-btn circle-ui" type="button" aria-label="Move wheel to the left side" title="Wheel on left">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+  <button id="sideRightBtn" class="icon-btn active circle-ui" type="button" aria-label="Move wheel to the right side" title="Wheel on right">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </button>
+  <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+    </svg>
+  </button>
+</div>
+
+<div class="mode-tabs">
+  <button id="tabCircleBtn" class="tab-btn active" type="button">Circle</button>
+  <button id="tabGestureBtn" class="tab-btn" type="button">Gesture</button>
+</div>
+
+<div class="panel-box app-header">
+  <h1>HandChord</h1>
+  <button id="startBtn" class="primary">Start Camera</button>
+</div>
+
+<span id="runStatusPill" class="status-pill">
+  <span class="status-dot" aria-hidden="true"></span>
+  <span id="runStatusText">Ready</span>
+</span>
+
+<div class="readout circle-ui">
+  <div class="chord-name" id="chordName">—</div>
+  <div class="meter-row">
+    <span>Volume</span>
+    <div class="meter"><div id="opennessBar" class="meter-fill"></div></div>
+    <span id="opennessPct">0%</span>
+  </div>
+  <div class="status" id="statusLine">Camera not started</div>
+</div>
+
+<aside class="panel circle-ui">
+  <div class="panel-scroll">
+    <fieldset id="wheelFieldset">
+      <div class="legend collapsible-legend">Wheel</div>
+      <label>
+        Key
+        <select id="rootSelect"></select>
+      </label>
+      <label>
+        Scale
+        <select id="scaleSelect">
+          <option value="major">Major (diatonic 7)</option>
+          <option value="minor">Natural minor (diatonic 7)</option>
+        </select>
+      </label>
+      <label>
+        Octave
+        <select id="octaveSelect"></select>
+      </label>
+      <button id="applyKeyBtn">Use key</button>
+    </fieldset>
+
+    <fieldset id="chordBuilderFieldset">
+      <div class="legend collapsible-legend">Chord builder</div>
+      <label class="full">
+        Search chords
+        <input id="chordSearchInput" type="text" placeholder="e.g. Cm7, G9, F#dim, Baug" autocomplete="off" />
+      </label>
+      <div id="chordSearchResults" class="chord-search-results" hidden></div>
+      <div id="builtChordsList" class="built-chords"></div>
+      <div class="calib-row">
+        <button id="clearBuiltBtn">Clear built chords</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <div class="legend">Instrument</div>
+      <label>
+        Sound
+        <select id="instrumentSelect">
+          <optgroup label="Basic waveforms">
+            <option value="triangle">Triangle (soft)</option>
+            <option value="sine">Sine (pure)</option>
+            <option value="sawtooth">Sawtooth (bright)</option>
+            <option value="square">Square (buzzy)</option>
+          </optgroup>
+          <optgroup label="Ensemble &amp; character">
+            <option value="strings">String Ensemble</option>
+            <option value="pad">Warm Pad</option>
+            <option value="bell">Bell</option>
+            <option value="organ">Organ</option>
+          </optgroup>
+        </select>
+      </label>
+      <label>
+        Master volume
+        <input id="masterVolumeSlider" type="range" min="0" max="100" value="80" />
+      </label>
+      <label>
+        Volume smoothing
+        <input id="smoothSlider" type="range" min="0" max="100" value="35" />
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <div class="legend">Hand calibration</div>
+      <div class="calib-row">
+        <button id="calibOpenBtn">Set Open</button>
+        <button id="calibClosedBtn">Set Closed</button>
+      </div>
+      <div class="calib-values">
+        <span>open: <span id="calibOpenVal">2.00</span></span>
+        <span>closed: <span id="calibClosedVal">1.30</span></span>
+        <span>live: <span id="liveVal">0.00</span></span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <div class="legend">Options</div>
+      <label class="checkbox">
+        <input id="mirrorCheck" type="checkbox" checked />
+        Mirror view (selfie mode)
+      </label>
+    </fieldset>
+  </div>
+</aside>
+
+<div class="gesture-ui gesture-controls">
+  <select id="gRootSelect" class="g-pill"></select>
+  <select id="gInstrumentSelect" class="g-pill">
+    <optgroup label="Basic waveforms">
+      <option value="triangle">Triangle (soft)</option>
+      <option value="sine">Sine (pure)</option>
+      <option value="sawtooth">Sawtooth (bright)</option>
+      <option value="square">Square (buzzy)</option>
+    </optgroup>
+    <optgroup label="Ensemble &amp; character">
+      <option value="strings">String Ensemble</option>
+      <option value="pad">Warm Pad</option>
+      <option value="bell">Bell</option>
+      <option value="organ">Organ</option>
+    </optgroup>
+  </select>
+  <button id="gGuideToggleBtn" class="g-pill">Close Guide</button>
+</div>
+
+<button id="gGuideReopenBtn" class="gesture-ui g-help-btn" type="button" aria-label="Show hand guide" hidden>?</button>
+
+<div class="gesture-ui gesture-panel gesture-panel-left g-guide">
+  <div class="g-panel-title">Left hand</div>
+  <div id="leftHandList" class="gesture-list"></div>
+  <div class="calib-row g-scale-toggle">
+    <button id="gScaleMinorBtn" class="octave-btn">Minor</button>
+    <button id="gScaleMajorBtn" class="octave-btn">Major</button>
+  </div>
+</div>
+
+<div class="gesture-ui gesture-panel gesture-panel-right g-guide">
+  <div class="g-panel-title">Right hand</div>
+  <div id="rightHandList" class="gesture-list"></div>
+  <div class="g-panel-title g-octave-title">Octave</div>
+  <div class="calib-row">
+    <button id="gOctaveLowBtn" class="octave-btn">✊ Low</button>
+    <button id="gOctaveHighBtn" class="octave-btn">👍 High</button>
+  </div>
+</div>
+
+<div class="gesture-ui gesture-wave-wrap" aria-hidden="true">
+  <svg class="gesture-wave" viewBox="0 0 1000 60" preserveAspectRatio="none">
+    <path id="waveformPath1" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath2" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath3" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath4" class="wave-line" d="M0,30 L1000,30"></path>
+  </svg>
+</div>
+
+<div class="gesture-ui gesture-readout">
+  <div class="gesture-chord-name" id="gestureChordName">—</div>
+  <div class="gesture-roman" id="gestureRomanLabel"></div>
+  <div class="status" id="gestureStatus">Show both hands to play</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" crossorigin="anonymous"></script>
+
+<script src="js/chordTheory.js"></script>
+<script src="js/wheel.js"></script>
+<script src="js/audioEngine.js"></script>
+<script src="js/handTracking.js"></script>
+<script src="js/gesture.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
