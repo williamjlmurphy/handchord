@@ -7,50 +7,53 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
+<div class="video-wrap" id="videoWrap">
+  <video id="video" playsinline autoplay muted></video>
+  <canvas id="overlay"></canvas>
+  <div id="permission-hint" class="hint">Click "Start Camera" to begin. Your video never leaves this browser.</div>
+</div>
+
+<div class="video-toolbar">
+  <button id="sideLeftBtn" class="icon-btn circle-ui" type="button" aria-label="Move wheel to the left side" title="Wheel on left">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+  <button id="sideRightBtn" class="icon-btn active circle-ui" type="button" aria-label="Move wheel to the right side" title="Wheel on right">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+  </button>
+  <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+    </svg>
+  </button>
+</div>
+
+<div class="mode-tabs">
+  <button id="tabCircleBtn" class="tab-btn active" type="button">Circle</button>
+  <button id="tabGestureBtn" class="tab-btn" type="button">Gesture</button>
+</div>
+
+<div class="panel-box app-header">
   <h1>HandChord</h1>
-  <p class="subtitle">Point at a chord, open your hand to play it, close your fist to mute.</p>
-</header>
+  <button id="startBtn" class="primary">Start Camera</button>
+</div>
 
-<main>
-  <section class="stage">
-    <div class="video-wrap" id="videoWrap">
-      <video id="video" playsinline autoplay muted></video>
-      <canvas id="overlay"></canvas>
-      <div id="permission-hint" class="hint">Click "Start Camera" to begin. Your video never leaves this browser.</div>
-      <div class="video-toolbar">
-        <button id="sideLeftBtn" class="icon-btn" type="button" aria-label="Move wheel to the left side" title="Wheel on left">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <button id="sideRightBtn" class="icon-btn active" type="button" aria-label="Move wheel to the right side" title="Wheel on right">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-        <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
-            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
-            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
-            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-    <div class="readout">
-      <div class="chord-name" id="chordName">—</div>
-      <div class="meter-row">
-        <span>Volume</span>
-        <div class="meter"><div id="opennessBar" class="meter-fill"></div></div>
-        <span id="opennessPct">0%</span>
-      </div>
-      <div class="status" id="statusLine">Camera not started</div>
-    </div>
-  </section>
+<div class="readout circle-ui">
+  <div class="chord-name" id="chordName">—</div>
+  <div class="meter-row">
+    <span>Volume</span>
+    <div class="meter"><div id="opennessBar" class="meter-fill"></div></div>
+    <span id="opennessPct">0%</span>
+  </div>
+  <div class="status" id="statusLine">Camera not started</div>
+</div>
 
-  <section class="panel">
-    <button id="startBtn" class="primary">Start Camera</button>
-
+<aside class="panel circle-ui">
+  <div class="panel-scroll">
     <fieldset>
-      <legend>Wheel</legend>
+      <div class="legend">Wheel</div>
       <label>
         Key
         <select id="rootSelect"></select>
@@ -70,8 +73,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>Chord builder</legend>
-      <p class="hint-small">Search any chord (root + type — major, minor, diminished, augmented, 7ths, 9ths, and more), add it, set its own octave, and drag to reorder.</p>
+      <div class="legend">Chord builder</div>
       <label class="full">
         Search chords
         <input id="chordSearchInput" type="text" placeholder="e.g. Cm7, G9, F#dim, Baug" autocomplete="off" />
@@ -84,7 +86,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>Instrument</legend>
+      <div class="legend">Instrument</div>
       <label>
         Sound
         <select id="instrumentSelect">
@@ -113,8 +115,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>Hand calibration</legend>
-      <p class="hint-small">Show an open hand, click "Open", then make a fist and click "Closed".</p>
+      <div class="legend">Hand calibration</div>
       <div class="calib-row">
         <button id="calibOpenBtn">Set Open</button>
         <button id="calibClosedBtn">Set Closed</button>
@@ -127,14 +128,70 @@
     </fieldset>
 
     <fieldset>
-      <legend>Options</legend>
+      <div class="legend">Options</div>
       <label class="checkbox">
         <input id="mirrorCheck" type="checkbox" checked />
         Mirror view (selfie mode)
       </label>
     </fieldset>
-  </section>
-</main>
+  </div>
+</aside>
+
+<div class="gesture-ui gesture-controls panel-box">
+  <div class="legend">Gesture setup</div>
+  <label>
+    Key
+    <select id="gRootSelect"></select>
+  </label>
+  <label>
+    Scale
+    <select id="gScaleSelect">
+      <option value="major">Major</option>
+      <option value="minor">Minor</option>
+    </select>
+  </label>
+  <label>
+    Sound
+    <select id="gInstrumentSelect">
+      <optgroup label="Basic waveforms">
+        <option value="triangle">Triangle (soft)</option>
+        <option value="sine">Sine (pure)</option>
+        <option value="sawtooth">Sawtooth (bright)</option>
+        <option value="square">Square (buzzy)</option>
+      </optgroup>
+      <optgroup label="Ensemble &amp; character">
+        <option value="strings">String Ensemble</option>
+        <option value="pad">Warm Pad</option>
+        <option value="bell">Bell</option>
+        <option value="organ">Organ</option>
+      </optgroup>
+    </select>
+  </label>
+</div>
+
+<div class="gesture-ui gesture-panel gesture-panel-left panel-box">
+  <div class="legend">Left hand — root</div>
+  <div id="leftHandList" class="gesture-list"></div>
+</div>
+
+<div class="gesture-ui gesture-panel gesture-panel-right panel-box">
+  <div class="legend">Right hand — quality</div>
+  <div id="rightHandList" class="gesture-list"></div>
+  <div class="legend gesture-octave-legend">Octave</div>
+  <div class="calib-row">
+    <button id="gOctaveLowBtn" class="octave-btn">Low</button>
+    <button id="gOctaveHighBtn" class="octave-btn">High</button>
+  </div>
+</div>
+
+<div class="gesture-ui gesture-readout panel-box">
+  <div class="gesture-chord-name" id="gestureChordName">—</div>
+  <div class="gesture-roman" id="gestureRomanLabel"></div>
+  <svg class="gesture-wave" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">
+    <path id="waveformPath" d="M0,20 L300,20"></path>
+  </svg>
+  <div class="status" id="gestureStatus">Show both hands to play</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
@@ -145,6 +202,7 @@
 <script src="js/wheel.js"></script>
 <script src="js/audioEngine.js"></script>
 <script src="js/handTracking.js"></script>
+<script src="js/gesture.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

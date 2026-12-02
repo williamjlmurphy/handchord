@@ -8,12 +8,17 @@
   const sideLeftBtn = document.getElementById("sideLeftBtn");
   const sideRightBtn = document.getElementById("sideRightBtn");
 
+  const tabCircleBtn = document.getElementById("tabCircleBtn");
+  const tabGestureBtn = document.getElementById("tabGestureBtn");
+
   const startBtn = document.getElementById("startBtn");
   const rootSelect = document.getElementById("rootSelect");
   const scaleSelect = document.getElementById("scaleSelect");
   const octaveSelect = document.getElementById("octaveSelect");
   const applyKeyBtn = document.getElementById("applyKeyBtn");
   const instrumentSelect = document.getElementById("instrumentSelect");
+  const gRootSelect = document.getElementById("gRootSelect");
+  const gInstrumentSelect = document.getElementById("gInstrumentSelect");
   const masterVolumeSlider = document.getElementById("masterVolumeSlider");
   const smoothSlider = document.getElementById("smoothSlider");
   const chordSearchInput = document.getElementById("chordSearchInput");
@@ -38,6 +43,9 @@
     opt.textContent = n;
     if (n === "C") opt.selected = true;
     rootSelect.appendChild(opt);
+
+    const gOpt = opt.cloneNode(true);
+    gRootSelect.appendChild(gOpt);
   });
 
   for (let o = 1; o <= 7; o++) {
@@ -57,7 +65,6 @@
   let lastActiveIndex = -1;
   let lastHandSeenAt = 0;
   let wheelSource = { mode: "key", root: "C", scale: "major" };
-  let isFullscreen = false;
   let wheelSide = "right";
   let builtChords = [];
   const chordCatalog = buildChordCatalog();
@@ -253,7 +260,7 @@
   sideRightBtn.addEventListener("click", () => setWheelSide("right"));
 
   document.addEventListener("fullscreenchange", () => {
-    isFullscreen = document.fullscreenElement === videoWrap;
+    const isFullscreen = document.fullscreenElement === videoWrap;
     fullscreenBtn.setAttribute("aria-label", isFullscreen ? "Exit fullscreen" : "Enter fullscreen");
     fullscreenBtn.title = isFullscreen ? "Exit fullscreen" : "Fullscreen";
     resizeCanvas();
@@ -274,9 +281,35 @@
 
   octaveSelect.addEventListener("change", rebuildWheel);
 
-  instrumentSelect.addEventListener("change", () => audio.setInstrument(instrumentSelect.value));
+  instrumentSelect.addEventListener("change", () => {
+    audio.setInstrument(instrumentSelect.value);
+    gInstrumentSelect.value = instrumentSelect.value;
+  });
+  gInstrumentSelect.addEventListener("change", () => {
+    audio.setInstrument(gInstrumentSelect.value);
+    instrumentSelect.value = gInstrumentSelect.value;
+  });
   smoothSlider.addEventListener("input", () => audio.setSmoothing(20 + Number(smoothSlider.value) * 4));
   audio.setSmoothing(20 + Number(smoothSlider.value) * 4);
+
+  let currentMode = "circle";
+  function setMode(mode) {
+    if (mode === currentMode) return;
+    currentMode = mode;
+    document.body.classList.toggle("mode-gesture", mode === "gesture");
+    tabCircleBtn.classList.toggle("active", mode === "circle");
+    tabGestureBtn.classList.toggle("active", mode === "gesture");
+    audio.stopChord();
+    audio.setVolume(0);
+    if (mode === "gesture") {
+      GestureMode.activate();
+    } else {
+      GestureMode.deactivate(audio);
+    }
+  }
+  tabCircleBtn.addEventListener("click", () => setMode("circle"));
+  tabGestureBtn.addEventListener("click", () => setMode("gesture"));
+  GestureMode.init();
 
   calibOpenBtn.addEventListener("click", () => {
     calibration.open = smoothedOpenness;
@@ -300,8 +333,13 @@
     resizeCanvasIfNeeded();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    if (currentMode === "gesture") {
+      GestureMode.update(result.hands || [], audio, masterVolumeSlider);
+      return;
+    }
+
     if (!result.detected) {
-      wheel.draw(ctx, canvas.width, canvas.height, -1, isFullscreen, wheelSide);
+      wheel.draw(ctx, canvas.width, canvas.height, -1, wheelSide);
       const idleFor = performance.now() - lastHandSeenAt;
       if (idleFor > 300) {
         audio.setVolume(0);
@@ -322,14 +360,14 @@
 
     const px = result.indexTip.x * canvas.width;
     const py = result.indexTip.y * canvas.height;
-    const rawIndex = wheel.indexAt(px, py, canvas.width, canvas.height, isFullscreen, wheelSide);
+    const rawIndex = wheel.indexAt(px, py, canvas.width, canvas.height, wheelSide);
 
     if (rawIndex !== -1) {
       smoothedAngleIndex = rawIndex;
     }
     const activeIndex = smoothedAngleIndex;
 
-    wheel.draw(ctx, canvas.width, canvas.height, activeIndex, isFullscreen, wheelSide);
+    wheel.draw(ctx, canvas.width, canvas.height, activeIndex, wheelSide);
     drawFingerMarker(px, py);
 
     const volume = opennessToVolume(smoothedOpenness) * (Number(masterVolumeSlider.value) / 100);
