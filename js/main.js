@@ -84,12 +84,20 @@
       chordSearchResults.hidden = true;
       return;
     }
+
     const matches = chordCatalog
-      .filter(
-        (c) =>
-          c.symbol.toLowerCase().includes(query) ||
-          `${c.root} ${c.name}`.toLowerCase().includes(query)
-      )
+      .map((c) => {
+        const symbolLower = c.symbol.toLowerCase();
+        const nameLower = `${c.root} ${c.name}`.toLowerCase();
+        let rank = -1;
+        if (symbolLower === query) rank = 0;
+        else if (symbolLower.startsWith(query)) rank = 1;
+        else if (symbolLower.includes(query)) rank = 2;
+        else if (nameLower.includes(query)) rank = 3;
+        return rank === -1 ? null : { ...c, rank };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.rank - b.rank || a.symbol.length - b.symbol.length)
       .slice(0, 12);
 
     if (matches.length === 0) {
