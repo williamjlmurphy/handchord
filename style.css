@@ -627,7 +627,10 @@ body.mode-gesture .gesture-panel.g-guide-hidden {
 }
 
 .gesture-panel-left {
-  left: 222px;
+  left: 16px;
+  top: 220px;
+  width: 190px;
+  max-height: calc(100vh - 236px);
 }
 
 .gesture-panel-right {
@@ -776,8 +779,8 @@ body.mode-gesture .gesture-panel.g-guide-hidden {
 .wave-line:nth-child(4) { opacity: 0.3; }
 
 @media (max-width: 900px) {
-  .gesture-panel-left { left: 16px; top: 220px; }
   .gesture-controls { width: 180px; }
+  .gesture-panel-left { width: 180px; }
   .gesture-panel { width: 180px; }
   .gesture-panel-right { top: 220px; }
 }
