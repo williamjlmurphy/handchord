@@ -52,12 +52,12 @@ class ChordWheel {
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 2, 0, 2 * Math.PI);
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.9)";
     ctx.stroke();
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.55)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
     ctx.stroke();
 
     for (let i = 0; i < n; i++) {
@@ -69,10 +69,10 @@ class ChordWheel {
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, radius, a0, a1);
       ctx.closePath();
-      ctx.fillStyle = isActive ? "rgba(217, 119, 6, 0.9)" : "rgba(15, 23, 42, 0.62)";
+      ctx.fillStyle = isActive ? "rgba(23, 23, 23, 0.92)" : "rgba(0, 0, 0, 0.55)";
       ctx.fill();
       ctx.lineWidth = isActive ? 4 : 1.5;
-      ctx.strokeStyle = isActive ? "#fef3c7" : "rgba(248, 250, 252, 0.3)";
+      ctx.strokeStyle = isActive ? "#ffffff" : "rgba(255, 255, 255, 0.35)";
       ctx.stroke();
 
       const mid = a0 + segment / 2;
@@ -84,27 +84,27 @@ class ChordWheel {
       ctx.translate(lx, ly);
       ctx.scale(-1, 1); // un-mirror text since the canvas itself is CSS-mirrored
       ctx.font = isActive
-        ? "bold 26px Righteous, sans-serif"
-        : "bold 19px Righteous, sans-serif";
+        ? "bold 26px 'Space Grotesk', sans-serif"
+        : "bold 19px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       // Outline the text first so it stays readable over any video content.
       ctx.lineJoin = "round";
       ctx.miterLimit = 2;
       ctx.lineWidth = isActive ? 6 : 4.5;
-      ctx.strokeStyle = "rgba(10, 12, 20, 0.95)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.95)";
       ctx.strokeText(this.chords[i].label, 0, 0);
-      ctx.fillStyle = isActive ? "#fffdf5" : "#f8fafc";
+      ctx.fillStyle = "#ffffff";
       ctx.fillText(this.chords[i].label, 0, 0);
       ctx.restore();
     }
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius * 0.2, 0, 2 * Math.PI);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(248, 250, 252, 0.5)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
     ctx.stroke();
   }
 }

@@ -118,12 +118,3 @@ function buildDiatonicWheel(rootName, scaleType, octave = 4) {
     return parseChordSymbol(symbol, octave);
   });
 }
-
-function parseCustomChordList(text, octave = 4) {
-  return text
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean)
-    .map((symbol) => parseChordSymbol(symbol, octave))
-    .filter(Boolean);
-}

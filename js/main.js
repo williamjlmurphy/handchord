@@ -13,8 +13,6 @@
   const scaleSelect = document.getElementById("scaleSelect");
   const octaveSelect = document.getElementById("octaveSelect");
   const applyKeyBtn = document.getElementById("applyKeyBtn");
-  const customChordsInput = document.getElementById("customChords");
-  const applyCustomBtn = document.getElementById("applyCustomBtn");
   const instrumentSelect = document.getElementById("instrumentSelect");
   const masterVolumeSlider = document.getElementById("masterVolumeSlider");
   const smoothSlider = document.getElementById("smoothSlider");
@@ -66,10 +64,7 @@
 
   function rebuildWheel() {
     const octave = Number(octaveSelect.value);
-    if (wheelSource.mode === "custom") {
-      const chords = parseCustomChordList(customChordsInput.value, octave);
-      if (chords.length >= 2) wheel.setChords(chords);
-    } else if (wheelSource.mode === "key") {
+    if (wheelSource.mode === "key") {
       wheel.setChords(buildDiatonicWheel(wheelSource.root, wheelSource.scale, octave));
     }
     // "builder" mode ignores the shared octave selector — each chord carries its own.
@@ -134,11 +129,21 @@
     rebuildBuilderWheel();
   }
 
+  let dragFromIndex = -1;
+
   function renderBuiltChords() {
     builtChordsList.innerHTML = "";
     builtChords.forEach((chord, i) => {
       const row = document.createElement("div");
       row.className = "built-chord-row";
+      row.draggable = true;
+
+      const handle = document.createElement("span");
+      handle.className = "drag-handle";
+      handle.setAttribute("aria-hidden", "true");
+      handle.innerHTML =
+        '<svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>';
+      row.appendChild(handle);
 
       const label = document.createElement("span");
       label.className = "chord-label";
@@ -168,6 +173,31 @@
         rebuildBuilderWheel();
       });
       row.appendChild(removeBtn);
+
+      row.addEventListener("dragstart", () => {
+        dragFromIndex = i;
+        row.classList.add("dragging");
+      });
+      row.addEventListener("dragend", () => {
+        row.classList.remove("dragging");
+      });
+      row.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        row.classList.add("drag-over");
+      });
+      row.addEventListener("dragleave", () => {
+        row.classList.remove("drag-over");
+      });
+      row.addEventListener("drop", (e) => {
+        e.preventDefault();
+        row.classList.remove("drag-over");
+        if (dragFromIndex === -1 || dragFromIndex === i) return;
+        const [moved] = builtChords.splice(dragFromIndex, 1);
+        builtChords.splice(i, 0, moved);
+        dragFromIndex = -1;
+        renderBuiltChords();
+        rebuildBuilderWheel();
+      });
 
       builtChordsList.appendChild(row);
     });
@@ -239,18 +269,7 @@
 
   applyKeyBtn.addEventListener("click", () => {
     wheelSource = { mode: "key", root: rootSelect.value, scale: scaleSelect.value };
-    customChordsInput.value = "";
     rebuildWheel();
-  });
-
-  applyCustomBtn.addEventListener("click", () => {
-    const chords = parseCustomChordList(customChordsInput.value, Number(octaveSelect.value));
-    if (chords.length >= 2) {
-      wheelSource = { mode: "custom" };
-      wheel.setChords(chords);
-    } else {
-      statusLine.textContent = "Enter at least 2 valid chords, e.g. C, G, Am, F";
-    }
   });
 
   octaveSelect.addEventListener("change", rebuildWheel);
