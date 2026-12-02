@@ -1,7 +1,8 @@
 // Gesture mode: two-hand finger-count chord picking. Left hand's finger
 // count (0-5) picks a root from the current key's scale; right hand's
 // finger count (0-3) picks a chord quality. Both hands held steady play
-// the chord; dropping either hand mutes it.
+// the chord; dropping either hand mutes it. Tilting the left wrist inward
+// switches the scale to major, tilting it outward switches to minor.
 const GestureMode = (function () {
   const chordNameEl = document.getElementById("gestureChordName");
   const romanEl = document.getElementById("gestureRomanLabel");
@@ -35,9 +36,12 @@ const GestureMode = (function () {
   const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"];
   const STABLE_FRAMES = 4;
 
+  const TILT_ON = 0.15;
+
   let active = false;
   let octave = 3;
   let scaleType = "major";
+  let smoothedTilt = 0;
   let lastRawLeft = -1, leftStreak = 0, stableLeft = -1;
   let lastRawRight = -1, rightStreak = 0, stableRight = -1;
   let sounding = false;
@@ -124,6 +128,13 @@ const GestureMode = (function () {
     });
 
     if (left) {
+      // Tilting the left hand's wrist inward (toward the body) rolls to
+      // major; tilting it outward (away from the body) rolls to minor.
+      // Smoothed with hysteresis so it doesn't flicker near the midpoint.
+      smoothedTilt = smoothedTilt * 0.8 + left.tilt * 0.2;
+      if (scaleType !== "major" && smoothedTilt > TILT_ON) setScale("major");
+      else if (scaleType !== "minor" && smoothedTilt < -TILT_ON) setScale("minor");
+
       if (left.fingerCount === lastRawLeft) leftStreak++;
       else {
         lastRawLeft = left.fingerCount;
@@ -205,6 +216,7 @@ const GestureMode = (function () {
       active = true;
       stableLeft = -1;
       stableRight = -1;
+      smoothedTilt = 0;
       highlightActive();
     },
     deactivate(audio) {

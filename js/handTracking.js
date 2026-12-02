@@ -48,6 +48,7 @@ class HandTracker {
         landmarks,
         handedness,
         fingerCount: HandTracker._countFingers(landmarks, handedness),
+        tilt: HandTracker._tilt(landmarks),
       };
     });
 
@@ -86,6 +87,17 @@ class HandTracker {
     if (thumbOut) count++;
 
     return count;
+  }
+
+  // Wrist-roll tilt: compares the height of the pinky-side knuckle to the
+  // index-side knuckle, normalized by hand size. Rolling the wrist one way
+  // lowers the pinky knuckle relative to the index knuckle (positive), and
+  // the other way raises it (negative); ~0 when held flat to the camera.
+  static _tilt(landmarks) {
+    const indexMcp = landmarks[5];
+    const pinkyMcp = landmarks[17];
+    const handSize = HandTracker._dist(landmarks[WRIST], landmarks[PALM_REF]) || 1e-6;
+    return (pinkyMcp.y - indexMcp.y) / handSize;
   }
 
   static _dist(a, b) {
