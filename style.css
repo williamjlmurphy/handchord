@@ -1,17 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap');
 
 :root {
-  --bg: #f7f5f0;
+  --bg: #f5f7f5;
   --panel: #ffffff;
-  --panel-2: #efece4;
-  --ink: #171717;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --border: #ddd8cd;
-  --accent: #171717;
+  --panel-2: #eef1ee;
+  --ink: #1d2421;
+  --text: #1d2421;
+  --muted: #5c6a60;
+  --border: #dce3dd;
+  --sage: #889c8b;
+  --mauve: #ab848d;
+  --accent: #ab848d;
   --on-accent: #ffffff;
-  --ring: #171717;
-  --danger: #b91c1c;
+  --ring: #1d2421;
+  --danger: #b2514f;
   --font-display: "Space Grotesk", "Archivo", sans-serif;
   --font-body: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -143,7 +145,7 @@ main {
 .icon-btn.active {
   background: #ffffff;
   border-color: #ffffff;
-  color: #171717;
+  color: var(--ink);
 }
 
 .video-wrap:fullscreen {
@@ -192,7 +194,7 @@ main {
 .meter-fill {
   height: 100%;
   width: 0%;
-  background: var(--ink);
+  background: linear-gradient(90deg, var(--sage), var(--mauve));
   transition: width 60ms linear;
 }
 
@@ -229,12 +231,12 @@ button:hover {
 }
 
 button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink);
+  border-color: var(--ink);
   color: var(--on-accent);
 }
 
-button.primary:hover { background: #000000; border-color: #000000; }
+button.primary:hover { background: #0f1412; border-color: #0f1412; }
 
 fieldset {
   border: 1px solid var(--border);
@@ -248,7 +250,7 @@ fieldset {
 
 legend {
   padding: 0 0.5rem;
-  color: var(--text);
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -284,7 +286,7 @@ select, input[type="text"] {
 }
 
 select:focus, input[type="text"]:focus {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 input[type="range"] {
@@ -361,7 +363,7 @@ code {
 .chord-search-result:hover,
 .chord-search-result:focus-visible {
   background: var(--panel-2);
-  border-left-color: var(--ink);
+  border-left-color: var(--accent);
 }
 
 .chord-search-result .quality-name {
@@ -382,7 +384,7 @@ code {
   gap: 0.6rem;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--ink);
+  border-left: 3px solid var(--accent);
   border-radius: 8px;
   padding: 0.45rem 0.6rem;
   transition: opacity 120ms ease, border-color 120ms ease;
@@ -393,7 +395,7 @@ code {
 }
 
 .built-chord-row.drag-over {
-  border-color: var(--ink);
+  border-color: var(--accent);
 }
 
 .drag-handle {
