@@ -137,56 +137,52 @@
   </div>
 </aside>
 
-<div class="gesture-ui gesture-controls panel-box">
-  <div class="legend">Gesture setup</div>
-  <label>
-    Key
-    <select id="gRootSelect"></select>
-  </label>
-  <label>
-    Scale
-    <select id="gScaleSelect">
-      <option value="major">Major</option>
-      <option value="minor">Minor</option>
-    </select>
-  </label>
-  <label>
-    Sound
-    <select id="gInstrumentSelect">
-      <optgroup label="Basic waveforms">
-        <option value="triangle">Triangle (soft)</option>
-        <option value="sine">Sine (pure)</option>
-        <option value="sawtooth">Sawtooth (bright)</option>
-        <option value="square">Square (buzzy)</option>
-      </optgroup>
-      <optgroup label="Ensemble &amp; character">
-        <option value="strings">String Ensemble</option>
-        <option value="pad">Warm Pad</option>
-        <option value="bell">Bell</option>
-        <option value="organ">Organ</option>
-      </optgroup>
-    </select>
-  </label>
+<div class="gesture-ui gesture-controls">
+  <select id="gRootSelect" class="g-pill"></select>
+  <select id="gInstrumentSelect" class="g-pill">
+    <optgroup label="Basic waveforms">
+      <option value="triangle">Triangle (soft)</option>
+      <option value="sine">Sine (pure)</option>
+      <option value="sawtooth">Sawtooth (bright)</option>
+      <option value="square">Square (buzzy)</option>
+    </optgroup>
+    <optgroup label="Ensemble &amp; character">
+      <option value="strings">String Ensemble</option>
+      <option value="pad">Warm Pad</option>
+      <option value="bell">Bell</option>
+      <option value="organ">Organ</option>
+    </optgroup>
+  </select>
+  <button id="gGuideToggleBtn" class="g-pill">Close Guide</button>
 </div>
 
-<div class="gesture-ui gesture-panel gesture-panel-left panel-box">
-  <div class="legend">Left hand — root</div>
+<button id="gGuideReopenBtn" class="gesture-ui g-help-btn" type="button" aria-label="Show hand guide" hidden>?</button>
+
+<div class="gesture-ui gesture-panel gesture-panel-left g-guide">
+  <div class="g-panel-title">Left hand</div>
   <div id="leftHandList" class="gesture-list"></div>
+  <div class="calib-row g-scale-toggle">
+    <button id="gScaleMinorBtn" class="octave-btn">Minor</button>
+    <button id="gScaleMajorBtn" class="octave-btn">Major</button>
+  </div>
 </div>
 
-<div class="gesture-ui gesture-panel gesture-panel-right panel-box">
-  <div class="legend">Right hand — quality</div>
+<div class="gesture-ui gesture-panel gesture-panel-right g-guide">
+  <div class="g-panel-title">Right hand</div>
   <div id="rightHandList" class="gesture-list"></div>
-  <div class="legend gesture-octave-legend">Octave</div>
+  <div class="g-panel-title g-octave-title">Octave</div>
   <div class="calib-row">
-    <button id="gOctaveLowBtn" class="octave-btn">Low</button>
-    <button id="gOctaveHighBtn" class="octave-btn">High</button>
+    <button id="gOctaveLowBtn" class="octave-btn">👇 Low</button>
+    <button id="gOctaveHighBtn" class="octave-btn">👆 High</button>
   </div>
 </div>
 
 <div class="gesture-ui gesture-wave-wrap" aria-hidden="true">
   <svg class="gesture-wave" viewBox="0 0 1000 60" preserveAspectRatio="none">
-    <path id="waveformPath" d="M0,30 L1000,30"></path>
+    <path id="waveformPath1" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath2" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath3" class="wave-line" d="M0,30 L1000,30"></path>
+    <path id="waveformPath4" class="wave-line" d="M0,30 L1000,30"></path>
   </svg>
 </div>
 

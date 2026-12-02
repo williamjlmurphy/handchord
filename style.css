@@ -551,47 +551,123 @@ code {
   border-color: var(--danger);
 }
 
-/* Gesture mode */
+/* Gesture mode — dark terminal-style theme, distinct from Circle mode. */
 .gesture-ui { display: none !important; }
 body.mode-gesture .gesture-ui { display: block !important; }
+body.mode-gesture .gesture-ui[hidden] { display: none !important; }
 body.mode-gesture .gesture-controls { display: flex !important; }
 body.mode-gesture .circle-ui { display: none !important; }
+
+:root {
+  --g-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --g-panel-bg: rgba(16, 17, 22, 0.8);
+  --g-border: rgba(240, 169, 60, 0.35);
+  --g-amber: #f0a93c;
+  --g-muted: rgba(255, 255, 255, 0.55);
+  --g-pink: #ec1f8f;
+}
 
 .gesture-controls {
   position: fixed;
   top: 78px;
   left: 16px;
   z-index: 5;
-  width: 220px;
+  width: 190px;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.g-pill {
+  font-family: var(--g-font);
+  background: var(--g-panel-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--g-border);
+  color: var(--g-amber);
+  border-radius: 8px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-height: 38px;
+  width: 100%;
+}
+
+select.g-pill { cursor: pointer; }
+button.g-pill:hover { border-color: var(--g-amber); filter: none; background: var(--g-panel-bg); }
+
+.g-help-btn {
+  position: fixed;
+  bottom: 70px;
+  left: 16px;
+  z-index: 6;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--g-panel-bg);
+  border: 1px solid var(--g-border);
+  color: var(--g-amber);
+  font-family: var(--g-font);
+  font-weight: 700;
+  padding: 0;
 }
 
 .gesture-panel {
   position: fixed;
   top: 78px;
   z-index: 5;
-  width: 220px;
+  width: 200px;
   max-height: calc(100vh - 100px);
   overflow-y: auto;
+  font-family: var(--g-font);
+  background: var(--g-panel-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--g-border);
+  border-radius: 14px;
+  padding: 0.75rem;
+  transition: opacity 150ms ease;
+}
+
+body.mode-gesture .gesture-panel.g-guide-hidden {
+  display: none !important;
 }
 
 .gesture-panel-left {
-  left: 252px;
+  left: 222px;
 }
 
 .gesture-panel-right {
   right: 16px;
 }
 
-.gesture-octave-legend {
+.g-panel-title {
+  color: var(--g-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.5rem;
+}
+
+.g-octave-title {
+  margin-top: 0.75rem;
+}
+
+.g-scale-toggle {
   margin-top: 0.6rem;
 }
 
+.octave-btn {
+  font-family: var(--g-font);
+  background: var(--g-panel-bg);
+  border: 1px solid var(--g-border);
+  color: var(--g-muted);
+}
+
 .octave-btn.active {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #ffffff;
+  background: var(--g-amber);
+  border-color: var(--g-amber);
+  color: #15120a;
 }
 
 .gesture-list {
@@ -606,33 +682,26 @@ body.mode-gesture .circle-ui { display: none !important; }
   gap: 0.6rem;
   padding: 0.4rem 0.5rem;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--g-font);
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--text);
+  color: #ffffff;
   transition: background-color 120ms ease, color 120ms ease;
 }
 
 .gesture-row.active {
-  background: var(--navy);
-  color: #ffffff;
+  background: var(--g-amber);
+  color: #15120a;
 }
 
 .gesture-row .g-count {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(21, 23, 26, 0.12);
-  font-size: 0.7rem;
-  font-weight: 700;
+  width: 22px;
   flex-shrink: 0;
-}
-
-.gesture-row.active .g-count {
-  background: rgba(255, 255, 255, 0.25);
+  font-size: 1rem;
 }
 
 .gesture-readout {
@@ -669,20 +738,27 @@ body.mode-gesture .circle-ui { display: none !important; }
 }
 
 .gesture-chord-name {
-  font-family: var(--font-display);
+  font-family: var(--g-font);
   font-weight: 800;
   font-size: clamp(1.8rem, 5vw, 2.4rem);
-  color: var(--ink);
-  text-shadow: 0 0 14px rgba(255, 253, 248, 0.9), 0 0 4px rgba(255, 253, 248, 0.9), 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: var(--g-amber);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.7);
 }
 
 .gesture-roman {
+  font-family: var(--g-font);
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--orange);
+  color: var(--g-amber);
   letter-spacing: 0.08em;
   min-height: 1.2rem;
-  text-shadow: 0 0 10px rgba(255, 253, 248, 0.9), 0 0 3px rgba(255, 253, 248, 0.9);
+  opacity: 0.85;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
+}
+
+.gesture-readout .status {
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
 }
 
 .gesture-wave {
@@ -691,20 +767,24 @@ body.mode-gesture .circle-ui { display: none !important; }
   height: 100%;
 }
 
-.gesture-wave path {
+.wave-line {
   fill: none;
-  stroke: var(--indigo);
-  stroke-width: 2;
+  stroke: var(--g-pink);
+  stroke-width: 1.5;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(255, 253, 248, 0.9));
-  opacity: 0;
+  opacity: 0.7;
   transition: opacity 200ms ease;
 }
 
+.wave-line:nth-child(1) { opacity: 0.9; stroke-width: 2; }
+.wave-line:nth-child(2) { opacity: 0.6; }
+.wave-line:nth-child(3) { opacity: 0.45; }
+.wave-line:nth-child(4) { opacity: 0.3; }
+
 @media (max-width: 900px) {
   .gesture-panel-left { left: 16px; top: 220px; }
-  .gesture-controls { width: 200px; }
-  .gesture-panel { width: 200px; }
+  .gesture-controls { width: 180px; }
+  .gesture-panel { width: 180px; }
   .gesture-panel-right { top: 220px; }
 }
 

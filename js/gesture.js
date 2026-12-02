@@ -9,10 +9,22 @@ const GestureMode = (function () {
   const leftListEl = document.getElementById("leftHandList");
   const rightListEl = document.getElementById("rightHandList");
   const gRootSelect = document.getElementById("gRootSelect");
-  const gScaleSelect = document.getElementById("gScaleSelect");
+  const gScaleMinorBtn = document.getElementById("gScaleMinorBtn");
+  const gScaleMajorBtn = document.getElementById("gScaleMajorBtn");
   const gOctaveLowBtn = document.getElementById("gOctaveLowBtn");
   const gOctaveHighBtn = document.getElementById("gOctaveHighBtn");
-  const waveformPath = document.getElementById("waveformPath");
+  const gGuideToggleBtn = document.getElementById("gGuideToggleBtn");
+  const gGuideReopenBtn = document.getElementById("gGuideReopenBtn");
+  const guidePanels = [...document.querySelectorAll(".g-guide")];
+  const wavePaths = [
+    document.getElementById("waveformPath1"),
+    document.getElementById("waveformPath2"),
+    document.getElementById("waveformPath3"),
+    document.getElementById("waveformPath4"),
+  ].filter(Boolean);
+
+  // Hand emoji matching each finger count, 0 (fist) through 5 (open hand).
+  const HAND_EMOJI = ["✊", "☝️", "✌️", "\u{1F91F}", "\u{1F596}", "✋"];
 
   const QUALITIES = [
     { suffix: "", label: "Triad" },
@@ -25,19 +37,21 @@ const GestureMode = (function () {
 
   let active = false;
   let octave = 3;
+  let scaleType = "major";
   let lastRawLeft = -1, leftStreak = 0, stableLeft = -1;
   let lastRawRight = -1, rightStreak = 0, stableRight = -1;
   let sounding = false;
   let waveT = 0;
+  let guideVisible = true;
 
   function rootsForCurrentKey() {
     const rootIndex = NOTE_NAMES.indexOf(gRootSelect.value);
-    const steps = gScaleSelect.value === "minor" ? MINOR_SCALE_STEPS : MAJOR_SCALE_STEPS;
+    const steps = scaleType === "minor" ? MINOR_SCALE_STEPS : MAJOR_SCALE_STEPS;
     return steps.slice(0, 6).map((step) => NOTE_NAMES[(rootIndex + step) % 12]);
   }
 
   function romanForDegree(i) {
-    const qualities = gScaleSelect.value === "minor" ? MINOR_DEGREE_QUALITIES : MAJOR_DEGREE_QUALITIES;
+    const qualities = scaleType === "minor" ? MINOR_DEGREE_QUALITIES : MAJOR_DEGREE_QUALITIES;
     const numeral = NUMERALS[i];
     return qualities[i] === "m" || qualities[i] === "dim" ? numeral.toLowerCase() : numeral;
   }
@@ -48,7 +62,7 @@ const GestureMode = (function () {
     roots.forEach((note, i) => {
       const row = document.createElement("div");
       row.className = "gesture-row";
-      row.innerHTML = `<span class="g-count">${i}</span><span class="g-label">${note}</span>`;
+      row.innerHTML = `<span class="g-count">${HAND_EMOJI[i]}</span><span class="g-label">${note}</span>`;
       leftListEl.appendChild(row);
     });
 
@@ -56,7 +70,7 @@ const GestureMode = (function () {
     QUALITIES.forEach((q, i) => {
       const row = document.createElement("div");
       row.className = "gesture-row";
-      row.innerHTML = `<span class="g-count">${i}</span><span class="g-label">${q.label}</span>`;
+      row.innerHTML = `<span class="g-count">${HAND_EMOJI[i]}</span><span class="g-label">${q.label}</span>`;
       rightListEl.appendChild(row);
     });
 
@@ -74,10 +88,27 @@ const GestureMode = (function () {
     gOctaveHighBtn.classList.toggle("active", o === 5);
   }
 
+  function setScale(type) {
+    scaleType = type;
+    gScaleMinorBtn.classList.toggle("active", type === "minor");
+    gScaleMajorBtn.classList.toggle("active", type === "major");
+    renderLegend();
+  }
+
+  function setGuideVisible(visible) {
+    guideVisible = visible;
+    guidePanels.forEach((el) => el.classList.toggle("g-guide-hidden", !visible));
+    gGuideToggleBtn.textContent = visible ? "Close Guide" : "Show Guide";
+    gGuideReopenBtn.hidden = visible;
+  }
+
   gRootSelect.addEventListener("change", renderLegend);
-  gScaleSelect.addEventListener("change", renderLegend);
+  gScaleMinorBtn.addEventListener("click", () => setScale("minor"));
+  gScaleMajorBtn.addEventListener("click", () => setScale("major"));
   gOctaveLowBtn.addEventListener("click", () => setOctave(3));
   gOctaveHighBtn.addEventListener("click", () => setOctave(5));
+  gGuideToggleBtn.addEventListener("click", () => setGuideVisible(!guideVisible));
+  gGuideReopenBtn.addEventListener("click", () => setGuideVisible(true));
 
   function update(hands, audio, masterVolumeSlider) {
     if (!active) return;
@@ -143,17 +174,21 @@ const GestureMode = (function () {
   }
 
   function animateWaveform() {
-    if (waveformPath) {
-      waveformPath.style.opacity = sounding ? "1" : "0";
-    }
+    wavePaths.forEach((p) => {
+      p.style.opacity = sounding ? "" : "0";
+    });
     if (sounding) {
       waveT += 0.07;
-      let d = "M0,30";
-      for (let x = 0; x <= 1000; x += 20) {
-        const y = 30 + Math.sin(x * 0.025 + waveT) * 18;
-        d += ` L${x},${y.toFixed(1)}`;
-      }
-      if (waveformPath) waveformPath.setAttribute("d", d);
+      wavePaths.forEach((path, layer) => {
+        const phase = layer * 0.9;
+        const amp = 14 - layer * 2;
+        let d = "M0,30";
+        for (let x = 0; x <= 1000; x += 20) {
+          const y = 30 + Math.sin(x * 0.025 + waveT + phase) * amp;
+          d += ` L${x},${y.toFixed(1)}`;
+        }
+        path.setAttribute("d", d);
+      });
     }
     requestAnimationFrame(animateWaveform);
   }
@@ -162,6 +197,8 @@ const GestureMode = (function () {
     init() {
       renderLegend();
       setOctave(3);
+      setScale("major");
+      setGuideVisible(true);
       animateWaveform();
     },
     activate() {
