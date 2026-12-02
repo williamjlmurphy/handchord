@@ -29,7 +29,7 @@ class ChordWheel {
     const dx = x - cx;
     const dy = y - cy;
     const dist = Math.hypot(dx, dy);
-    if (dist > radius * 1.35 || dist < radius * 0.15) return -1;
+    if (dist > radius * 1.35 || dist < radius * 0.2) return -1;
 
     let angle = Math.atan2(dy, dx); // -PI..PI, 0 = pointing right
     angle -= -Math.PI / 2; // rotate so index 0 starts at the top
@@ -100,7 +100,7 @@ class ChordWheel {
     }
 
     ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.15, 0, 2 * Math.PI);
+    ctx.arc(cx, cy, radius * 0.2, 0, 2 * Math.PI);
     ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
     ctx.fill();
     ctx.lineWidth = 2;
